@@ -235,18 +235,19 @@ local function on_exit(job_id, code, event)
   vim.g.lazygit_opened = 0
   vim.cmd("silent! :checktime")
 
-  if vim.api.nvim_win_is_valid(prev_win) then
-    if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_close(win, true)
-    end
-    vim.api.nvim_set_current_win(prev_win)
-    prev_win = -1
-    if vim.api.nvim_buf_is_valid(buffer) and vim.api.nvim_buf_is_loaded(buffer) then
-      vim.api.nvim_buf_delete(buffer, { force = true })
-    end
-    buffer = -1
-    win = -1
+  if vim.api.nvim_win_is_valid(win) then
+    vim.api.nvim_win_close(win, true)
   end
+  -- The worktree sync may have closed the previous window
+  if vim.api.nvim_win_is_valid(prev_win) then
+    vim.api.nvim_set_current_win(prev_win)
+  end
+  if vim.api.nvim_buf_is_valid(buffer) and vim.api.nvim_buf_is_loaded(buffer) then
+    vim.api.nvim_buf_delete(buffer, { force = true })
+  end
+  prev_win = -1
+  buffer = -1
+  win = -1
 
   if vim.g.lazygit_on_exit_callback ~= nil then
     vim.g.lazygit_on_exit_callback()
